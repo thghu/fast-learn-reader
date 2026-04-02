@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Fast Learn Reader - Promo Video Generator</title>
+<style>
+  body { margin: 0; background: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; color: #fff; }
+  canvas { border: 1px solid #333; max-width: 90vw; max-height: 80vh; }
+  .controls { margin-top: 20px; display: flex; gap: 12px; }
+  button { padding: 12px 28px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  #startBtn { background: #4285f4; color: #fff; }
+  #startBtn:disabled { background: #666; }
+  #status { margin-top: 12px; color: #888; font-size: 14px; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&family=Georgia&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="c" width="1280" height="720"></canvas>
+  <div class="controls">
+    <button id="startBtn" onclick="startRecording()">Generate Promo Video</button>
+  </div>
+  <div id="status">Click to generate ~30 second promo video</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = 1280, H = 720;
+let recorder, chunks = [], frame = 0, totalFrames = 0, animId;
+
+// ── Color palette ──
+const COLORS = {
+  bg: '#0a0a0a',
+  accent: '#4285f4',
+  green: '#4caf50',
+  blue: '#2196f3',
+  orange: '#ff9800',
+  red: '#f44336',
+  pink: '#e91e63',
+  purple: '#9c27b0',
+  deepPurple: '#6a1b9a',
+  white: '#ffffff',
+  gray: '#888888',
+  darkGray: '#333333',
+};
+
+const wpmColors = [COLORS.green, COLORS.blue, COLORS.orange, COLORS.red, COLORS.pink, COLORS.purple, COLORS.deepPurple];
+
+// ── Scenes ──
+const FPS = 30;
+const scenes = [
+  { duration: 4,  render: renderIntro },
+  { duration: 4,  render: renderFeatureWPM },
+  { duration: 3.5, render: renderFeatureColors },
+  { duration: 3,  render: renderFeatureMultiWord },
+  { duration: 3,  render: renderFeatureFonts },
+  { duration: 3,  render: renderFeatureBackground },
+  { duration: 3,  render: renderFeatureVideo },
+  { duration: 3,  render: renderFeatureDarkMode },
+  { duration: 3.5, render: renderOutro },
+];
+
+function startRecording() {
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('status').textContent = 'Recording...';
+  chunks = [];
+  frame = 0;
+  totalFrames = scenes.reduce((s, sc) => s + sc.duration * FPS, 0);
+
+  const stream = canvas.captureStream(FPS);
+  recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 5000000 });
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fast-learn-reader-promo.webm';
+    a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('status').textContent = 'Done! Video downloaded.';
+  };
+  recorder.start();
+  renderLoop();
+}
+
+function renderLoop() {
+  if (frame >= totalFrames) {
+    recorder.stop();
+    return;
+  }
+
+  // Find current scene
+  let accumulated = 0;
+  for (const scene of scenes) {
+    const sceneFrames = scene.duration * FPS;
+    if (frame < accumulated + sceneFrames) {
+      const localFrame = frame - accumulated;
+      const progress = localFrame / sceneFrames;
+      scene.render(progress, localFrame);
+      break;
+    }
+    accumulated += sceneFrames;
+  }
+
+  frame++;
+  document.getElementById('status').textContent = `Recording... ${Math.round(frame / totalFrames * 100)}%`;
+  animId = requestAnimationFrame(renderLoop);
+}
+
+// ── Helpers ──
+function clear() {
+  ctx.fillStyle = COLORS.bg;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+function easeInOut(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
+
+function drawOutlinedText(text, x, y, fontSize, fillColor, strokeColor, strokeWidth) {
+  ctx.font = `900 ${fontSize}px Roboto, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (strokeWidth > 0) {
+    ctx.strokeStyle = strokeColor || '#000';
+    ctx.lineWidth = strokeWidth;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(text, x, y);
+  }
+  ctx.fillStyle = fillColor;
+  ctx.fillText(text, x, y);
+}
+
+function drawBookIcon(cx, cy, size) {
+  const m = size * 0.1;
+  const l = cx - size/2 + m, t = cy - size/2 + m + size*0.05;
+  const r = cx + size/2 - m, b = cy + size/2 - m;
+  const mid = cx;
+
+  ctx.fillStyle = '#4285f4';
+  roundRect(l, t, mid - cx*0.01 - l, b - t, size*0.05);
+  ctx.fillStyle = '#3468c8';
+  roundRect(mid + cx*0.01, t, r - mid - cx*0.01, b - t, size*0.05);
+  ctx.fillStyle = '#2850a0';
+  ctx.fillRect(mid - size*0.03, t + size*0.02, size*0.06, b - t - size*0.04);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let i = 0; i < 4; i++) {
+    const y = t + (b-t)*0.2 + i * (b-t)*0.15;
+    ctx.fillRect(l + (mid-l)*0.15, y, (mid-l)*0.7, size*0.02);
+    ctx.fillRect(mid + (r-mid)*0.15, y, (r-mid)*0.7, size*0.02);
+  }
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.fill();
+}
+
+function fadeIn(progress, start, duration) {
+  if (progress < start) return 0;
+  if (progress > start + duration) return 1;
+  return easeOut((progress - start) / duration);
+}
+
+// ── Scene Renderers ──
+
+function renderIntro(p, f) {
+  clear();
+  const iconScale = easeOut(Math.min(1, p * 3));
+  const iconSize = 120 * iconScale;
+  drawBookIcon(W/2, H/2 - 60 * iconScale, iconSize);
+
+  const titleAlpha = fadeIn(p, 0.25, 0.2);
+  if (titleAlpha > 0) {
+    ctx.globalAlpha = titleAlpha;
+    drawOutlinedText('Fast Learn Reader', W/2, H/2 + 80, 64, COLORS.white, '#000', 4);
+    ctx.globalAlpha = 1;
+  }
+
+  const subAlpha = fadeIn(p, 0.45, 0.2);
+  if (subAlpha > 0) {
+    ctx.globalAlpha = subAlpha;
+    drawOutlinedText('Speed Reading, Reimagined', W/2, H/2 + 140, 28, COLORS.gray, '', 0);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function renderFeatureWPM(p, f) {
+  clear();
+  drawOutlinedText('3 Training Modes', W/2, 80, 36, COLORS.accent, '#000', 3);
+
+  const modes = ['Fixed', 'Increasing', 'Exponential'];
+  const descs = ['Constant speed', 'Step-by-step ramp up', 'Quick burst + sustain'];
+  const icons = ['━', '↗', '⤴'];
+
+  modes.forEach((mode, i) => {
+    const alpha = fadeIn(p, 0.1 + i * 0.15, 0.15);
+    if (alpha > 0) {
+      ctx.globalAlpha = alpha;
+      const x = W/4 + i * W/4;
+      const y = H/2 - 20;
+
+      ctx.fillStyle = COLORS.accent + '30';
+      roundRect(x - 120, y - 90, 240, 200, 16);
+
+      drawOutlinedText(mode, x, y - 30, 32, COLORS.white, '#000', 2);
+      drawOutlinedText(descs[i], x, y + 30, 18, COLORS.gray, '', 0);
+
+      // Animated WPM bar
+      const barW = 160, barH = 8;
+      ctx.fillStyle = COLORS.darkGray;
+      ctx.fillRect(x - barW/2, y + 70, barW, barH);
+      const fill = i === 0 ? 0.5 : (i === 1 ? p : Math.min(1, p * 2));
+      ctx.fillStyle = wpmColors[i + 1];
+      ctx.fillRect(x - barW/2, y + 70, barW * fill, barH);
+
+      ctx.globalAlpha = 1;
+    }
+  });
+}
+
+function renderFeatureColors(p, f) {
+  clear();
+  drawOutlinedText('Speed Color Indicator', W/2, 80, 36, COLORS.accent, '#000', 3);
+
+  const labels = ['100', '200', '300', '400', '500', '600', '700'];
+  const totalW = 900;
+  const boxW = totalW / 7;
+
+  labels.forEach((label, i) => {
+    const alpha = fadeIn(p, i * 0.08, 0.12);
+    if (alpha > 0) {
+      ctx.globalAlpha = alpha;
+      const x = (W - totalW) / 2 + i * boxW + boxW / 2;
+      const y = H / 2;
+
+      ctx.fillStyle = wpmColors[i] + '40';
+      roundRect(x - boxW/2 + 8, y - 60, boxW - 16, 120, 12);
+
+      drawOutlinedText(label, x, y - 15, 40, wpmColors[i], '#000', 3);
+      drawOutlinedText('WPM', x, y + 30, 16, COLORS.gray, '', 0);
+      ctx.globalAlpha = 1;
+    }
+  });
+
+  const noteAlpha = fadeIn(p, 0.7, 0.2);
+  ctx.globalAlpha = noteAlpha;
+  drawOutlinedText('Instantly see your speed at a glance', W/2, H - 100, 22, COLORS.gray, '', 0);
+  ctx.globalAlpha = 1;
+}
+
+function renderFeatureMultiWord(p, f) {
+  clear();
+  drawOutlinedText('Multi-Word Display', W/2, 80, 36, COLORS.accent, '#000', 3);
+
+  const words1 = ['reading'];
+  const words3 = ['the', 'quick', 'brown'];
+  const words7 = ['the quick brown', 'fox jumps over'];
+
+  const sets = [
+    { label: '1 word', words: words1, y: H/2 - 120 },
+    { label: '3 words', words: words3, y: H/2 },
+    { label: '7 words (wrapped)', words: words7, y: H/2 + 130 },
+  ];
+
+  sets.forEach((set, si) => {
+    const alpha = fadeIn(p, si * 0.2, 0.2);
+    if (alpha > 0) {
+      ctx.globalAlpha = alpha;
+      drawOutlinedText(set.label, 160, set.y, 18, COLORS.gray, '', 0);
+
+      ctx.fillStyle = COLORS.white + '10';
+      roundRect(260, set.y - 40, W - 320, set.words.length * 45 + 20, 12);
+
+      set.words.forEach((line, li) => {
+        drawOutlinedText(line, (260 + W - 60) / 2, set.y - 10 + li * 45, 36, COLORS.white, '#000', 3);
+      });
+      ctx.globalAlpha = 1;
+    }
+  });
+}
+
+function renderFeatureFonts(p, f) {
+  clear();
+  drawOutlinedText('8 Fonts Available', W/2, 80, 36, COLORS.accent, '#000', 3);
+
+  const fonts = [
+    ['Georgia', 'Georgia, serif'],
+    ['Merriweather', 'Merriweather, serif'],
+    ['Roboto', 'Roboto, sans-serif'],
+    ['Open Sans', 'Open Sans, sans-serif'],
+  ];
+
+  fonts.forEach((f, i) => {
+    const alpha = fadeIn(p, i * 0.12, 0.15);
+    if (alpha > 0) {
+      ctx.globalAlpha = alpha;
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = W/4 + col * W/2;
+      const y = 220 + row * 180;
+
+      ctx.fillStyle = COLORS.white + '08';
+      roundRect(x - 240, y - 50, 480, 120, 12);
+
+      ctx.font = `900 42px ${f[1]}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.strokeText('Speed Reading', x, y);
+      ctx.fillStyle = COLORS.white;
+      ctx.fillText('Speed Reading', x, y);
+
+      drawOutlinedText(f[0], x, y + 45, 16, COLORS.gray, '', 0);
+      ctx.globalAlpha = 1;
+    }
+  });
+
+  const a = fadeIn(p, 0.7, 0.2);
+  ctx.globalAlpha = a;
+  drawOutlinedText('+ Source Code Pro, Lora, Playfair Display, Noto Sans KR', W/2, H - 80, 20, COLORS.gray, '', 0);
+  ctx.globalAlpha = 1;
+}
+
+function renderFeatureBackground(p, f) {
+  clear();
+  drawOutlinedText('Immersive Backgrounds', W/2, 80, 36, COLORS.accent, '#000', 3);
+
+  // Default bg demo
+  const a1 = fadeIn(p, 0.05, 0.2);
+  ctx.globalAlpha = a1;
+  ctx.fillStyle = '#ffffff';
+  roundRect(100, 160, 480, 360, 16);
+  ctx.fillStyle = '#000';
+  ctx.font = '900 48px Roboto'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('reading', 340, 340);
+  drawOutlinedText('Default', 340, 560, 20, COLORS.gray, '', 0);
+  ctx.globalAlpha = 1;
+
+  // Page capture demo
+  const a2 = fadeIn(p, 0.3, 0.2);
+  ctx.globalAlpha = a2;
+  // Fake blurred page
+  for (let i = 0; i < 20; i++) {
+    ctx.fillStyle = `hsl(${200 + i*3}, 30%, ${30 + i*2}%)`;
+    ctx.fillRect(700, 160 + i*18, 480, 18);
+  }
+  // Blur overlay
+  ctx.fillStyle = 'rgba(100,120,140,0.6)';
+  roundRect(700, 160, 480, 360, 16);
+
+  ctx.font = '900 48px Roboto';
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+  ctx.strokeText('reading', 940, 340);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('reading', 940, 340);
+  drawOutlinedText('Page Capture + Blur', 940, 560, 20, COLORS.gray, '', 0);
+  ctx.globalAlpha = 1;
+}
+
+function renderFeatureVideo(p, f) {
+  clear();
+  drawOutlinedText('Short-Form Video Export', W/2, 80, 36, COLORS.accent, '#000', 3);
+
+  // 9:16 phone frame
+  const phoneW = 200, phoneH = 356;
+  const px = W/2 - phoneW/2, py = 150;
+
+  ctx.strokeStyle = COLORS.gray;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(px, py, phoneW, phoneH, 16);
+  ctx.stroke();
+
+  // Phone screen content
+  ctx.fillStyle = COLORS.bg;
+  ctx.fill();
+
+  const a1 = fadeIn(p, 0.1, 0.2);
+  ctx.globalAlpha = a1;
+
+  // WPM in phone
+  const wpmVal = Math.round(100 + p * 500);
+  const colorIdx = Math.min(6, Math.floor(wpmVal / 100));
+  drawOutlinedText(`${wpmVal} WPM`, W/2, py + 100, 20, wpmColors[colorIdx], '#000', 2);
+  drawOutlinedText('reading', W/2, py + 170, 36, COLORS.white, '#000', 3);
+
+  // Progress bar in phone
+  ctx.fillStyle = COLORS.darkGray;
+  ctx.fillRect(px + 20, py + phoneH - 40, phoneW - 40, 4);
+  ctx.fillStyle = COLORS.accent;
+  ctx.fillRect(px + 20, py + phoneH - 40, (phoneW - 40) * p, 4);
+
+  ctx.globalAlpha = 1;
+
+  // Labels
+  const a2 = fadeIn(p, 0.4, 0.2);
+  ctx.globalAlpha = a2;
+  drawOutlinedText('9:16 Vertical', W/2, py + phoneH + 40, 24, COLORS.white, '#000', 2);
+  drawOutlinedText('YouTube Shorts / TikTok / Reels', W/2, py + phoneH + 80, 18, COLORS.gray, '', 0);
+  ctx.globalAlpha = 1;
+}
+
+function renderFeatureDarkMode(p, f) {
+  clear();
+
+  // Split screen
+  const half = W / 2;
+
+  // Light side
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, half, H);
+
+  // Dark side already black from clear()
+
+  const a = fadeIn(p, 0.1, 0.2);
+  ctx.globalAlpha = a;
+
+  // Light side text
+  ctx.font = '900 48px Roboto'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fillText('Light', half/2, H/2 - 40);
+  ctx.font = '24px Roboto';
+  ctx.fillStyle = '#666';
+  ctx.fillText('Clean & Clear', half/2, H/2 + 20);
+
+  // Dark side text
+  drawOutlinedText('Dark', half + half/2, H/2 - 40, 48, COLORS.white, '#000', 3);
+  drawOutlinedText('Pure Black', half + half/2, H/2 + 20, 24, COLORS.gray, '', 0);
+
+  // Divider
+  ctx.strokeStyle = COLORS.accent;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(half, 0);
+  ctx.lineTo(half, H);
+  ctx.stroke();
+
+  ctx.globalAlpha = 1;
+
+  drawOutlinedText('Choose Your Theme', W/2, H - 60, 28, COLORS.accent, '#000', 2);
+}
+
+function renderOutro(p, f) {
+  clear();
+
+  const scale = easeOut(Math.min(1, p * 2.5));
+  drawBookIcon(W/2, H/2 - 80 * scale, 100 * scale);
+
+  const a1 = fadeIn(p, 0.2, 0.2);
+  ctx.globalAlpha = a1;
+  drawOutlinedText('Fast Learn Reader', W/2, H/2 + 50, 56, COLORS.white, '#000', 4);
+  ctx.globalAlpha = 1;
+
+  const a2 = fadeIn(p, 0.4, 0.2);
+  ctx.globalAlpha = a2;
+  drawOutlinedText('Stop reading slow. Start reading smart.', W/2, H/2 + 120, 24, COLORS.gray, '', 0);
+  ctx.globalAlpha = 1;
+
+  const a3 = fadeIn(p, 0.6, 0.2);
+  ctx.globalAlpha = a3;
+  ctx.fillStyle = COLORS.accent;
+  roundRect(W/2 - 140, H/2 + 170, 280, 56, 12);
+  drawOutlinedText('Install Now — Free', W/2, H/2 + 198, 22, COLORS.white, '', 0);
+  ctx.globalAlpha = 1;
+}
+</script>
+</body>
+</html>

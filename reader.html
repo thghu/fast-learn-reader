@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WPM Reader</title>
+  <link rel="stylesheet" href="reader.css">
+  <link href="https://fonts.googleapis.com/css2?family=Georgia&family=Merriweather&family=Roboto&family=Open+Sans&family=Lora&family=Source+Code+Pro&family=Playfair+Display&family=Noto+Sans+KR&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="reader" class="light">
+    <!-- Background layer -->
+    <div id="bgLayer" class="bg-layer"></div>
+
+    <!-- Recording canvas (offscreen) -->
+    <canvas id="recordCanvas" style="display:none;"></canvas>
+
+    <!-- Controls top bar -->
+    <div class="top-bar">
+      <button id="backBtn" class="ctrl-btn" title="Back">&#8592; Back</button>
+      <button id="pauseBtn" class="ctrl-btn pause-btn" title="Pause / Resume">Pause</button>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- WPM indicator -->
+    <div id="wpmIndicator" class="wpm-indicator">250 WPM</div>
+
+    <!-- Word display -->
+    <div id="wordDisplay" class="word-display">Ready</div>
+
+    <!-- Progress -->
+    <div id="progress" class="progress-bar">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <div id="wordCount" class="word-count">0 / 0 words</div>
+
+    <!-- Completion overlay -->
+    <div id="completeOverlay" class="overlay hidden">
+      <div class="overlay-card">
+        <h2 class="overlay-title">Reading Complete!</h2>
+        <p id="completeStats" class="overlay-stats"></p>
+        <button id="restartBtn" class="overlay-btn primary">Restart</button>
+        <button id="completeBackBtn" class="overlay-btn secondary">Back</button>
+        <button id="downloadBtn" class="overlay-btn download">Download Video</button>
+      </div>
+    </div>
+
+    <!-- Pause overlay -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="overlay-card">
+        <h2 class="overlay-title">Paused</h2>
+        <p class="overlay-stats">Press Space or click Resume to continue</p>
+        <button id="resumeBtn" class="overlay-btn primary">Resume</button>
+        <button id="pauseRestartBtn" class="overlay-btn secondary">Restart</button>
+        <button id="pauseBackBtn" class="overlay-btn secondary">Back</button>
+        <button id="pauseDownloadBtn" class="overlay-btn download">Download Video</button>
+      </div>
+    </div>
+  </div>
+  <script src="reader.js"></script>
+</body>
+</html>

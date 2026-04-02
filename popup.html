@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Georgia&family=Merriweather&family=Roboto&family=Open+Sans&family=Lora&family=Source+Code+Pro&family=Playfair+Display&family=Noto+Sans+KR&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app" class="light">
+    <!-- Header -->
+    <div class="header">
+      <span class="header-title">Fast Learn Reader</span>
+      <button id="themeToggle" class="theme-toggle" title="Toggle Dark/Light Mode">
+        <span class="theme-icon">&#9790;</span>
+      </button>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings">
+      <!-- Setting 1: WPM Type -->
+      <div class="setting-group">
+        <label class="setting-label">WPM Type</label>
+        <select id="wpmType" class="setting-input">
+          <option value="fixed">Fixed</option>
+          <option value="increasing">Increasing</option>
+          <option value="exponential">Exponential</option>
+        </select>
+      </div>
+
+      <!-- Setting 2: WPM Count -->
+      <div class="setting-group" id="wpmFixedGroup">
+        <label class="setting-label">WPM</label>
+        <input type="number" id="wpmFixed" class="setting-input" value="250" min="50" max="2000">
+      </div>
+      <div class="setting-group wpm-range hidden" id="wpmRangeGroup">
+        <label class="setting-label">WPM Range</label>
+        <div class="range-inputs">
+          <input type="number" id="wpmFrom" class="setting-input half" value="100" min="50" max="2000" placeholder="From">
+          <span class="range-arrow">&#8594;</span>
+          <input type="number" id="wpmTo" class="setting-input half" value="400" min="50" max="2000" placeholder="To">
+        </div>
+      </div>
+      <div class="setting-group hidden" id="wpmStepsGroup">
+        <label class="setting-label">Steps: <span id="stepsValue">4</span></label>
+        <input type="range" id="wpmSteps" class="setting-slider" min="2" max="20" value="4">
+      </div>
+
+      <!-- Setting: Words Per Display -->
+      <div class="setting-group">
+        <label class="setting-label">Words Per Display: <span id="wordsPerDisplayValue">1</span></label>
+        <input type="range" id="wordsPerDisplay" class="setting-slider" min="1" max="20" value="1">
+      </div>
+
+      <!-- Setting 3: Font Size -->
+      <div class="setting-group">
+        <label class="setting-label">Font Size: <span id="fontSizeValue">36</span>px</label>
+        <input type="range" id="fontSize" class="setting-slider" min="16" max="72" value="36">
+      </div>
+
+      <!-- Setting 4: Font Family -->
+      <div class="setting-group">
+        <label class="setting-label">Font</label>
+        <select id="fontFamily" class="setting-input">
+          <option value="'Georgia', serif" style="font-family: Georgia, serif;">Georgia</option>
+          <option value="'Merriweather', serif" style="font-family: Merriweather, serif;">Merriweather</option>
+          <option value="'Roboto', sans-serif" style="font-family: Roboto, sans-serif;">Roboto</option>
+          <option value="'Open Sans', sans-serif" style="font-family: 'Open Sans', sans-serif;">Open Sans</option>
+          <option value="'Lora', serif" style="font-family: Lora, serif;">Lora</option>
+          <option value="'Source Code Pro', monospace" style="font-family: 'Source Code Pro', monospace;">Source Code Pro</option>
+          <option value="'Playfair Display', serif" style="font-family: 'Playfair Display', serif;">Playfair Display</option>
+          <option value="'Noto Sans KR', sans-serif" style="font-family: 'Noto Sans KR', sans-serif;">Noto Sans KR</option>
+        </select>
+      </div>
+
+      <!-- Setting: Stroke Thickness -->
+      <div class="setting-group">
+        <label class="setting-label">Stroke Thickness: <span id="strokeValue">3</span>px</label>
+        <input type="range" id="strokeThickness" class="setting-slider" min="0" max="10" value="3" step="0.5">
+      </div>
+
+      <!-- Setting 5: Background -->
+      <div class="setting-group">
+        <label class="setting-label">Background</label>
+        <select id="bgType" class="setting-input">
+          <option value="default">Default</option>
+          <option value="page">Page Capture</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Text Input -->
+    <div class="text-section">
+      <label class="setting-label">Text Input</label>
+      <textarea id="textInput" class="text-input" placeholder="Paste or type your text here..."></textarea>
+    </div>
+
+    <!-- Start Button -->
+    <button id="startBtn" class="start-btn">Start</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

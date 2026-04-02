@@ -1,0 +1,38 @@
+Do you want to read faster? Fast Learn Reader helps you build real reading speed — starting from your comfort zone and pushing further, one word at a time.
+
+WHY FAST LEARN READER?
+
+Most speed reading apps just flash words quickly. Fast Learn Reader is different — it trains you progressively. Start slow, end fast, and actually retain what you read. With Exponential mode, you ramp up naturally without feeling overwhelmed. It's like interval training, but for your eyes.
+
+Whether you're a student cramming articles, a professional digesting reports, or a language learner practicing reading flow — this extension turns any text into a personal speed reading session right inside your browser.
+
+WHAT YOU CAN DO:
+
+- Train at your own pace
+  Choose Fixed speed for consistency, Increasing mode to push your limits step by step, or Exponential mode to simulate real reading acceleration. Set anywhere from 50 to 2000 WPM with up to 20 customizable steps.
+
+- Read comfortably on any background
+  Use a clean solid background, or blur your current webpage into an immersive scrolling backdrop. Dark and light modes included.
+
+- See your speed at a glance
+  The WPM indicator changes color in 7 stages from green to deep purple — you always know how fast you're going without breaking focus.
+
+- Display multiple words at once
+  Show 1 to 20 words per frame. Text wraps automatically so nothing gets cut off.
+
+- Make it yours
+  Pick from 8 fonts including Korean support, adjust text size from 16 to 72px, and control outline thickness for maximum readability against any background.
+
+- Share your sessions
+  Record your entire reading session and download it as a 9:16 vertical video — ready to post on YouTube Shorts, TikTok, or Instagram Reels.
+
+- Stay in control
+  Pause with Space, resume anytime, restart, or go back. You set the pace.
+
+HOW TO START:
+1. Pin the Fast Learn Reader icon in your toolbar
+2. Set your WPM, font, and background
+3. Paste any text — English, Korean, or any space-separated language
+4. Hit Start and watch your reading speed grow
+
+Stop reading slow. Start reading smart.
